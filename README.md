@@ -34,5 +34,3 @@ Run `node --test bookings.test.ts` to check overlaps, adjacent bookings, Melbour
 ## A problem with my original report
 
 I counted the most popular weekday and the most popular time separately. Monday might win for the day and 10 am for the time, even if nobody ever booked Monday at 10. The [worked example](report.md#the-booking-that-never-happened) shows how that happens.
-
-I used AI assistance to build this version with synthetic bookings. It runs on localhost with an in-memory database and no login. The original four-service application is described in the report.
