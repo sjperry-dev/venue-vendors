@@ -1,6 +1,8 @@
 # Venue Vendors
 
-We built Venue Vendors so people could find a room for an event, rank their preferred venues and apply for a booking. I worked on the hirer pages, registration, sign-in and the admin backend.
+Venue Vendors is a React app (Next.js, TypeScript) that lets people find a room for an event, rank their preferred venues and apply for a booking. Built with Brandon Tan for RMIT Full Stack Development (COSC2758). Brandon worked on the vendor and admin frontends; I worked on the hirer pages, registration, sign-in and the admin backend.
+
+The original build was Next.js and React (TypeScript) with an Express and GraphQL admin server and SQL Server. This repo has a smaller TypeScript and SQLite demo you can run with nothing to install, plus the original React components running against fictional records in the screenshots.
 
 [All seven screenshots](screenshots.md) · [Architecture and reporting](report.md) · [Run the local demo](#local-booking-demo)
 
