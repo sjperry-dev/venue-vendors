@@ -14,3 +14,32 @@ jobs:
         with:
           node-version: 24
       - run: node --test bookings.test.ts
+      - name: Exercise the booking desk in Chrome
+        run: |
+          node server.ts &
+          server=$!
+          trap 'kill "$server"' EXIT
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core'
+          const browser = await chromium.launch({channel: 'chrome'})
+          const page = await browser.newPage({viewport: {width: 970, height: 880}, locale: 'en-AU'})
+          page.setDefaultTimeout(8000)
+          await page.goto('http://127.0.0.1:3000')
+          const request = page.getByText('Request an hour')
+          await request.click()
+          await page.getByText('Approve', {exact:true}).click()
+          await page.getByText('Request unavailable', {exact:false}).waitFor()
+          await page.locator('form select').first().selectOption({label:'Courtyard'})
+          await request.click()
+          await page.locator('article').filter({hasText:'Courtyard'}).getByText('Approve').click()
+          await page.locator('aside article').filter({hasText:'Courtyard'}).waitFor()
+          await page.screenshot({path:'desk.png', fullPage:true})
+          await browser.close()
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booking-desk
+          path: ${{ runner.temp }}/desk.png
+          retention-days: 2
