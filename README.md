@@ -1,25 +1,25 @@
 # Venue Vendors
 
-I worked on the hirer pages, registration, sign-in and admin backend for a team venue booking app. Here you can follow a booking from the initial request through to the admin report.
+A local booking desk built with TypeScript, Node.js and SQLite. You can request a room, approve a booking and see which times are busiest.
 
-The Hall is already booked for 11 am. You can still request it, but you can't approve the second booking. Request the Courtyard for the same time and you can see it appear in the report below.
+I worked on the hirer pages, registration, sign-in and admin backend for the original team app. This smaller version lets you try both sides of a booking on one page.
 
-<img src="booking-desk.png" width="620" alt="Booking desk showing a second Hall request still pending and the Courtyard approved for 11 am">
+[How the original services fit together](report.md) · [Booking and reporting code](bookings.ts) · [Automated tests](bookings.test.ts)
 
-## Run it locally
+<img src="booking-desk.png" width="620" alt="Two requests for the Hall at 11 am with only one approved. The Courtyard is booked for the same time.">
 
-With Node 24.2 or later, run `node server.ts` and open [the booking desk](http://127.0.0.1:3000). There's nothing to install. Restart the server to get the original bookings back.
+## Try a double booking
 
-Run `node --test bookings.test.ts` for the database and HTTP tests.
+With Node 24.2 or later, run `node server.ts` and open [the booking desk](http://127.0.0.1:3000). There's nothing to install.
 
-## Working out the busiest time
+1. Request the Hall at 11 am and click **Approve**. It's already booked. The second request stays pending and the Hall still has two approved bookings.
+2. Request the Courtyard at 11 am and approve it. The Courtyard now appears in the report, as in the screenshot.
+3. Restart the server to reset the bookings.
 
-My original report counted the most popular day and the most popular time separately. Say Monday has the most bookings, spread across the day, and 10 am is busy every other day of the week. Put those results together and you get Monday at 10 am. It's quite possible nobody booked it.
+Run `node --test bookings.test.ts` to check overlaps, adjacent bookings, Melbourne times and the HTTP workflow. The [Chrome check](.github/workflows/check.yml) also runs the steps above and captures the page.
 
-[The report here](bookings.ts) counts the day and time together. It also uses Melbourne time for both. A booking at 11 pm on Sunday in UTC starts at 10 am on Monday here in January, or 9 am in July. I wanted the report to give the same answer on my laptop and on the server.
+## A problem with my original report
 
-Only approved bookings count. If two slots tie, the report picks the first alphabetically. A booking can start as soon as another one finishes. SQLite checks for overlaps and approves the request in one statement.
+I counted the most popular weekday and the most popular time separately. Monday might win for the day and 10 am for the time, even if nobody ever booked Monday at 10. The [worked example](report.md#the-booking-that-never-happened) shows how that happens.
 
-## About this version
-
-The team app used Next.js, Express, Apollo and TypeORM with SQL Server. I used AI assistance to put this local example together with synthetic bookings and an in-memory SQLite database. You can try both sides of the booking from one page. There's no login, so keep it on localhost.
+I used AI assistance to build this version with synthetic bookings. It runs on localhost with an in-memory database and no login. The original four-service application is described in the report.
