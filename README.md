@@ -1,25 +1,25 @@
-# Venue Vendors · Which hour is busiest?
+# Venue Vendors
 
-I worked on the hirer pages, registration, sign-in and admin backend for a team venue booking app. My original report counted popular weekdays and time slots separately. Put the two winners together and you can end up advertising a peak hour that nobody booked.
+I worked on the hirer pages, registration, sign-in and admin backend for a team venue booking app. Here you can follow a booking from the initial request through to the admin report.
 
-This local version counts the **weekday and time slot as a pair**. It also lets you try both sides of a booking. It was built with AI assistance for the portfolio using synthetic data. The original team application used Next.js, Express, Apollo and TypeORM with SQL Server. This version uses Node and in-memory SQLite so you can run it without accounts or a database server.
+The Hall is already booked for 11 am. You can still request it, but you can't approve the second booking. Request the Courtyard for the same time and you can see it appear in the report below.
 
-## Try a clash
+<img src="booking-desk.png" width="620" alt="Booking desk showing a second Hall request still pending and the Courtyard approved for 11 am">
 
-With Node 24.2 or later, run `node server.ts` and open [the booking desk](http://127.0.0.1:3000). No packages to install. Run `node --test bookings.test.ts` for the database and HTTP tests.
+## Run it locally
 
-Request the Hall at 11 am and try to approve it. The Hall is taken. Request the Courtyard for the same hour and approve it. Only the second approval should change the report. Restart to reset.
+With Node 24.2 or later, run `node server.ts` and open [the booking desk](http://127.0.0.1:3000). There's nothing to install. Restart the server to get the original bookings back.
 
-```mermaid
-flowchart TD
-  A[Booking desk] -->|POST /bookings| B[Pending request]
-  B -->|POST /approve| C{Room free?}
-  C -->|No| B
-  C -->|Yes| D[Approved in SQLite]
-  D --> E[Group by Melbourne weekday and slot]
-  E --> A
-```
+Run `node --test bookings.test.ts` for the database and HTTP tests.
 
-The overlap check and update run in one SQL statement. One booking can finish exactly when the next starts. The API accepts UTC ISO timestamps with milliseconds. The report converts both endpoints to Melbourne time and breaks frequency ties alphabetically. Repeated clock hours at the end of daylight saving count as the same local slot if both endpoints match.
+## Working out the busiest time
 
-The page is a single-day exercise with a shared operator. There is no authentication or persistent storage. Keep it on loopback. The report counts bookings, so two half-hour bookings would outrank one all-day event.
+My original report counted the most popular day and the most popular time separately. Say Monday has the most bookings, spread across the day, and 10 am is busy every other day of the week. Put those results together and you get Monday at 10 am. It's quite possible nobody booked it.
+
+[The report here](bookings.ts) counts the day and time together. It also uses Melbourne time for both. A booking at 11 pm on Sunday in UTC starts at 10 am on Monday here in January, or 9 am in July. I wanted the report to give the same answer on my laptop and on the server.
+
+Only approved bookings count. If two slots tie, the report picks the first alphabetically. A booking can start as soon as another one finishes. SQLite checks for overlaps and approves the request in one statement.
+
+## About this version
+
+The team app used Next.js, Express, Apollo and TypeORM with SQL Server. I used AI assistance to put this local example together with synthetic bookings and an in-memory SQLite database. You can try both sides of the booking from one page. There's no login, so keep it on localhost.
