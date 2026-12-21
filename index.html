@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Venue Vendors | Booking desk</title>
+<style>
+body{margin:6vh auto;padding:0 5%;max-width:830px;font:17px/1.6 system-ui;color:#103d38;background:#faf9f5}
+h1{font:3em Georgia;margin:0}form,article{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+article{padding:12px 0;border-bottom:1px solid #c6d6cf;justify-content:space-between}
+form{background:#d9eee4;padding:18px}button,input,select{font:inherit;padding:6px;border:1px solid #53736a;border-radius:5px}
+button{background:#134c43;color:white;cursor:pointer}output{color:#962f00}small{letter-spacing:.12em}
+</style>
+<small>VENUE VENDORS / MELBOURNE</small>
+<h1>Booking desk</h1>
+<p>Try requesting the Hall at 11 am. Switch to the Courtyard to see how approval changes the report.</p>
+<form><label>Room <select><option>Hall</option><option>Studio</option><option>Courtyard</option></select></label>
+<label>21 Dec 2026 · AEDT <select id="hour"></select></label><button>Request an hour</button></form>
+<output role="status"></output>
+<h2>Requests</h2><section></section>
+<h2>Most booked</h2><aside></aside>
+<script>
+const el=s=>document.querySelector(s)
+for(let h=9;h<18;h++)el('#hour').add(new Option(h+':00',h,false,h===11))
+async function refresh(path='/bookings',data){
+  const response=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  const state=await response.json()
+  el('output').textContent=response.ok?'':state
+  if(!response.ok)return
+  el('section').replaceChildren()
+  for(const row of state.requests){
+    const item=document.createElement('article')
+    item.textContent=row.room+' · '+row.weekday+' '+row.slot
+    if(row.approved)item.append(' · Approved')
+    else{
+      const approve=document.createElement('button')
+      approve.textContent='Approve'
+      approve.onclick=()=>refresh('/approve',{id:row.id})
+      item.append(approve)
+    }
+    el('section').append(item)
+  }
+  el('aside').replaceChildren(...state.reports.map(r=>{
+    const item=document.createElement('article')
+    item.textContent=r.room+' · '+r.total+' approved · Peak: '+r.peak+' ('+r.count+')'
+    return item
+  }))
+}
+el('form').onsubmit=e=>{
+  e.preventDefault()
+  const at=offset=>new Date(Date.UTC(2026,11,21,Number(el('#hour').value)-11+offset)).toISOString()
+  refresh('/bookings',{room:el('select').value,start:at(0),end:at(1)})
+}
+refresh()
+</script></html>
