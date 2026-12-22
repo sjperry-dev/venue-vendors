@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venue Vendors · Melbourne</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#f7f7fa;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+main,header{max-width:1020px;margin:auto;padding:1rem 5%}
+header,nav,article,form,footer{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+header,article,footer{justify-content:space-between}
+header{background:#0c0d11;border-bottom:1px solid #373940}
+strong{color:#afc9ff;font-size:1.2rem}
+h1{font-size:1.6rem;margin:1.6rem 0 .4rem}
+h2{font-size:1.15rem;margin:0}
+p,footer{color:#c0c4d0;margin:.4rem 0 1rem}
+article{padding:1rem 0;border-bottom:1px solid #383a44}
+article p{margin:.25rem 0}
+button,input,select{font:inherit;padding:.55rem .8rem;border:1px solid #616779;border-radius:5px;background:#22242c;color:inherit}
+button{cursor:pointer;background:#243e73;border-color:#5776af}
+button:hover,button[aria-current]{background:#d6e4ff;color:#132340}
+button:focus-visible{outline:3px solid #ffce80}
+label{display:grid;gap:.35rem}
+form{padding:1rem;background:#202229;align-items:end;margin:1rem 0}
+output{display:block;color:#ffd89d;margin-top:.8rem}
+footer{margin:2rem 0;font-size:.9rem}
+footer button{background:transparent}
+@media(max-width:570px){nav{gap:.35rem}nav button{padding:.55rem;font-size:.9rem}form>*{flex:1}input,select{width:100%;min-width:6rem}label:first-child{flex-basis:100%}}
+</style>
+<header><strong>Venue Vendors</strong>
+<nav aria-label="Booking desk"><button aria-current="page">Venues</button><button>Applications</button><button>Reports</button></nav></header>
+<main>
+<output aria-live="polite"></output>
+<section>
+<h1>Melbourne venues</h1>
+<p>Choose a venue to request a booking. All times are local to Melbourne.</p>
+<div id="venues"></div>
+<form hidden style="display:none">
+<label>Date <input type="date" required></label>
+<label>Start <select></select></label>
+<label>End <select></select></label>
+<button>Submit request</button>
+</form>
+</section>
+<section hidden>
+<h1>Applications</h1>
+<p>Approve pending requests here. Only approved bookings reserve a time.</p>
+<div id="requests"></div>
+</section>
+<section hidden>
+<h1>Booking report</h1>
+<p>Approved bookings by venue and the most frequent day and time for each.</p>
+<div id="reports"></div>
+</section>
+<footer>Demo only · Fictional bookings stay in this tab.<button>Reset demo</button></footer>
+</main>
+<script type="module">
+import {venues, approve, reports, hours} from './booking.js'
+
+const find = selector => document.querySelector(selector)
+const nav = document.querySelectorAll('nav button')
+const form = find('form')
+const [date, start, end] = form.elements
+const message = find('output')
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Australia/Melbourne'}).format(new Date())
+const key = 'venue-vendors-v1'
+const seed = () => [
+  {venue:'Banksia Hall',date:today,start:11,end:13,approved:true},
+  {venue:'Studio Eight',date:today,start:14,end:15,approved:true},
+  {venue:'The Foundry',date:today,start:17,end:20,approved:false}
+]
+let rows = seed()
+try { rows = JSON.parse(sessionStorage.getItem(key)) || rows } catch {}
+function save() {
+  try { sessionStorage.setItem(key, JSON.stringify(rows)) }
+  catch { find('footer').firstChild.textContent = 'Demo only · Refreshing will reset bookings.' }
+}
+
+function row(title, text, action, handler) {
+  const article = document.createElement('article')
+  const info = document.createElement('div')
+  const heading = document.createElement('h2')
+  heading.textContent = title
+  const p = document.createElement('p')
+  p.textContent = text
+  info.append(heading,p)
+  article.append(info)
+  if (action) {
+    const button = document.createElement('button')
+    button.textContent = action
+    button.setAttribute('aria-label', action + ' · ' + title)
+    button.onclick = handler
+    article.append(button)
+  }
+  return article
+}
+
+function show(index, note = '') {
+  message.textContent = note
+  nav.forEach((button,i) => {
+    if (i === index) button.setAttribute('aria-current','page')
+    else button.removeAttribute('aria-current')
+  })
+  document.querySelectorAll('section').forEach((s,i) => s.hidden = i !== index)
+  find('#requests').replaceChildren(...rows.slice().reverse().map(r => {
+    const day = new Date(r.date + 'T12:00').toLocaleDateString('en-AU',{dateStyle:'medium'})
+    return row(r.venue + ' · ' + day, hours(r) + (r.approved ? ' · Approved' : ' · Pending'),
+      r.approved ? '' : 'Approve', () => {
+        try {
+          approve(rows,r)
+          save()
+          show(1, r.venue + ' approved. See Reports for the updated totals.')
+        } catch (error) { message.textContent = error.message }
+      })
+  }))
+  find('#reports').replaceChildren(...reports(rows).map(r =>
+    row(r.name, r.total ? r.total + ' approved · Peak ' + r.peak : 'No approved bookings yet')))
+}
+nav.forEach((button,i) => button.onclick = () => show(i))
+date.min = date.value = today
+function options(select, from, until, selected) {
+  select.replaceChildren()
+  for (let h = from; h <= until; h++) select.add(new Option(h + ':00',h,false,h === selected))
+}
+options(start,8,21,11)
+start.onchange = () => options(end,Number(start.value)+1,22,Number(start.value)+1)
+start.onchange()
+for (const venue of venues) {
+  const item = row(venue.name + ' · ' + venue.suburb, venue.detail + ' Seats ' + venue.capacity + '.',
+    'Book', () => {
+      form.hidden = false
+      form.style.display = 'flex'
+      form.querySelector('button').textContent = 'Request ' + venue.name
+      item.after(form)
+      date.focus()
+      form.onsubmit = event => {
+        event.preventDefault()
+        rows.push({venue:venue.name,date:date.value,start:+start.value,end:+end.value,approved:false})
+        save()
+        show(1,'Request submitted for ' + venue.name + '.')
+        nav[1].focus()
+      }
+    })
+  find('#venues').append(item)
+}
+find('footer button').onclick = () => {
+  rows = seed()
+  save()
+  form.style.display = 'none'
+  date.value = today
+  start.value = '11'
+  start.onchange()
+  show(0,'Original bookings restored.')
+}
+show(0)
+</script>
+</html>
