@@ -1,5 +1,13 @@
 # Venue Vendors
 
+**[Try the booking demo](https://sjperry-dev.github.io/venue-vendors/)** · No sign-in required.
+
+Choose a venue, submit a request and approve it under **Applications**. Banksia Hall is already booked from 11 am to 1 pm today. Try the same time at The Foundry, then check **Reports**.
+
+The browser demo uses fictional bookings and keeps changes in this tab until you reset it or close the tab. The local version below runs the approval check in SQLite.
+
+## The original application
+
 Venue Vendors is a React app (Next.js, TypeScript) that lets people find a room for an event, rank their preferred venues and apply for a booking. Built with Brandon Tan for RMIT Full Stack Development (COSC2758). Brandon worked on the vendor and admin frontends; I worked on the hirer pages, registration, sign-in and the admin backend.
 
 The original build was Next.js and React (TypeScript) with an Express and GraphQL admin server and SQL Server. This repo has a smaller TypeScript and SQLite demo you can run with nothing to install, plus the original React components running against fictional records in the screenshots.
@@ -31,7 +39,7 @@ With Node 24.2 or later, run `node server.ts` and open [the booking desk](http:/
 
 </details>
 
-Run `node --test bookings.test.ts` to check overlaps, adjacent bookings, Melbourne times and the HTTP workflow. The [Chrome check](.github/workflows/check.yml) also runs the steps above and captures the page.
+Run `node --test *.test.ts` to check overlaps, adjacent bookings, Melbourne times and the HTTP workflow. The [Chrome check](.github/workflows/check.yml) also runs the steps above and captures the page.
 
 ## A problem with my original report
 
