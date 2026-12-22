@@ -21,11 +21,12 @@ button{cursor:pointer;background:#243e73;border-color:#5776af}
 button:hover,button[aria-current]{background:#d6e4ff;color:#132340}
 button:focus-visible{outline:3px solid #ffce80}
 label{display:grid;gap:.35rem}
+form[hidden]{display:none}
 form{padding:1rem;background:#202229;align-items:end;margin:1rem 0}
 output{display:block;color:#ffd89d;margin-top:.8rem}
 footer{margin:2rem 0;font-size:.9rem}
 footer button{background:transparent}
-@media(max-width:570px){nav{gap:.35rem}nav button{padding:.55rem;font-size:.9rem}form>*{flex:1}input,select{width:100%;min-width:6rem}label:first-child{flex-basis:100%}}
+@media(max-width:570px){nav{gap:.35rem}nav button{padding:.55rem;font-size:.9rem}form>*{flex:1}input,select{width:100%;min-width:6rem}label:first-child,form button{flex-basis:100%}}
 </style>
 <header><strong>Venue Vendors</strong>
 <nav aria-label="Booking desk"><button aria-current="page">Venues</button><button>Applications</button><button>Reports</button></nav></header>
@@ -35,7 +36,7 @@ footer button{background:transparent}
 <h1>Melbourne venues</h1>
 <p>Choose a venue to request a booking. All times are local to Melbourne.</p>
 <div id="venues"></div>
-<form hidden style="display:none">
+<form hidden>
 <label>Date <input type="date" required></label>
 <label>Start <select></select></label>
 <label>End <select></select></label>
@@ -129,7 +130,6 @@ for (const venue of venues) {
   const item = row(venue.name + ' · ' + venue.suburb, venue.detail + ' Seats ' + venue.capacity + '.',
     'Book', () => {
       form.hidden = false
-      form.style.display = 'flex'
       form.querySelector('button').textContent = 'Request ' + venue.name
       item.after(form)
       date.focus()
@@ -146,7 +146,7 @@ for (const venue of venues) {
 find('footer button').onclick = () => {
   rows = seed()
   save()
-  form.style.display = 'none'
+  form.hidden = true
   date.value = today
   start.value = '11'
   start.onchange()
