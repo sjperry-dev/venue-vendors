@@ -13,12 +13,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test bookings.test.ts
+      - run: node --test *.test.ts
       - name: Exercise the booking desk in Chrome
         run: |
           node server.ts &
           server=$!
-          trap 'kill "$server"' EXIT
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory docs &
+          site=$!
+          trap 'kill "$server" "$site"' EXIT
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           node --input-type=module <<'JS'
@@ -36,6 +38,25 @@ jobs:
           await page.locator('article').filter({hasText:'Courtyard'}).getByText('Approve').click()
           await page.locator('aside article').filter({hasText:'Courtyard'}).waitFor()
           await page.screenshot({path:'desk.png', fullPage:true})
+          const mobile = await browser.newPage({viewport: {width: 375, height: 812}})
+          mobile.setDefaultTimeout(8000)
+          await mobile.goto('http://127.0.0.1:4173')
+          const button = name => mobile.getByRole('button', {name}).click()
+          await button(/Book · Banksia Hall/)
+          await button('Request Banksia Hall')
+          await button(/Approve · Banksia Hall/)
+          await mobile.getByText(/Already booked/).waitFor()
+          await button('Venues')
+          await button(/Book · Studio Eight/)
+          await button('Request Studio Eight')
+          await button(/Approve · Studio Eight/)
+          await mobile.reload()
+          await button('Reports')
+          await mobile.getByText(/2 approved/).waitFor()
+          await button('Reset demo')
+          await button('Reports')
+          await mobile.getByText(/1 approved/).first().waitFor()
+          if (await mobile.getByText(/2 approved/).count()) throw Error('Reset failed')
           await browser.close()
           JS
       - uses: actions/upload-artifact@v4
